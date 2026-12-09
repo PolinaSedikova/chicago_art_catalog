@@ -1,8 +1,12 @@
-# Каталог экспонатов Института искусств в Чикаго 
+# Каталог экспонатов Института искусств в Чикаго
 
-Учебное кроссплатформенное приложение на Flutter
+Учебное кроссплатформенное приложение на Flutter.
 
-##  Запуск проекта
+ЛР-3 «Сеть»: моки из ЛР-2 заменены реальными данными из [Art Institute of Chicago API](https://api.artic.edu/docs/).
+Список с поиском и бесконечной пагинацией, деталь со связанными работами (параллельная загрузка),
+обработка ошибок с кнопкой «Повторить», светлая и тёмная тема, русский и английский интерфейс.
+
+## Запуск проекта
 
 ### 1. Клонирование репозитория и установка зависимостей:
 ```bash
@@ -26,7 +30,50 @@ flutter run -d windows
 flutter run -d android
 ```
 
-##  Скриншоты
+## Сеть вместо моков (ЛР-3)
+
+Цепочка обязательна: **API-клиент → датасорс → репозиторий → Cubit или Bloc → экран.**
+
+| Слой / файл | Что делает |
+|---|---|
+| `lib/common/network/dio_client.dart` | Создаёт `Dio` один раз: базовый адрес `https://api.artic.edu/api/v1`, таймауты 10/20 с, `LogInterceptor` только в debug |
+| `lib/common/network/load_exception.dart` | `sealed class LoadException`: нет сети, таймаут, 404, ошибка сервера, некорректный ответ |
+| `lib/common/widgets/load_error_view.dart` | Единый виджет ошибки: сообщение из ARB и кнопка «Повторить» |
+| `lib/features/artwork/data/dto/` | `ArtworkDto`, `ArtworkResponseDto`, `ArtworkSearchResponseDto` на `json_serializable` (`checked: true`) вместе с `*.g.dart` |
+| `lib/features/artwork/data/api/artwork_api.dart` | `ArtworkApi`: один метод на один адрес сервера, возвращает DTO |
+| `lib/features/artwork/data/data_sources/` | `IArtworkDataSource` и `NetworkArtworkDataSource`: вызывают API, ловят `DioException` и бросают `LoadException` |
+| `lib/features/artwork/data/mappers/artwork_mapper.dart` | `ArtworkDtoMapper`: перевод DTO в доменную модель `ArtworkModel` |
+| `lib/features/artwork/data/artwork_repository.dart` | `ArtworkRepository`: DTO → модели, пагинация, параллельная загрузка связанных записей через `Future.wait` |
+| `lib/features/artwork/presentation/bloc/list/` | `ArtworkListCubit`: загрузка, поиск с дебаунсом 400 мс, `loadMore`, состояния загрузки/ошибки |
+| `lib/features/artwork/presentation/bloc/detail/` | `ArtworkDetailBloc`: события `Opened/Retried`, состояния `Loading/Loaded/NotFound/Failure` |
+| `lib/app.dart` | Сборка всей цепочки зависимостей в корне приложения |
+
+### Запросы к Art Institute of Chicago API
+
+| Экран / действие | Адрес и параметры | Описание |
+|---|---|---|
+| Список (страница) | `GET /artworks/search?query[exists][field]=image_id&fields=…&limit=10&page=N` | Постраничная выдача работ, у которых есть изображение |
+| Поиск | `GET /artworks/search?query[bool][must][0][multi_match][query]=…&query[bool][must][0][multi_match][fields][0]=title&query[bool][must][0][multi_match][fields][1]=artist_title&query[bool][must][1][exists][field]=image_id&limit=10&page=N` | Полнотекстовый поиск по названию и автору; пустой результат — «Ничего не найдено» |
+| Деталь | `GET /artworks/{id}?fields=…` | Карточка экспоната; на неизвестный id сервер отдаёт 404 |
+| Связанные (id) | `GET /artworks/search?query[term][artist_id]={artistId}&fields=…&limit=6` | Берём id других работ того же автора |
+| Связанные (карточки) | `GET /artworks/{id}?fields=…` × 3 параллельно | `Future.wait` в репозитории, как требует «желательный» пункт задания |
+
+Особенности источника, заложенные в код:
+
+- **только GET.** POST на `/artworks/search` работает, но браузер шлёт preflight `OPTIONS`, а сервер отвечает 405 — на web запрос упадёт по CORS; поэтому фильтры передаются bracket-нотацией в GET;
+- **пагинация постраничная** (`page` с 1 + `limit`), репозиторий переводит `offset → page`;
+- **дедупликация по `id`** при добавлении страницы, иначе при сдвиге выдачи появляются повторы;
+- у поиска без фильтра сервер отдаёт неверный `total`, поэтому `hasMore` считается как «пришло ровно `limit` записей».
+
+### Генерация DTO
+
+`*.g.dart` лежат в репозитории. После правок DTO:
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+## Скриншоты
+
 ![alt text](screenshots/list_narrow.png)
 ![alt text](screenshots/list_wide_black.png)
 ![alt text](screenshots/list_wide_nothing_found.png)
