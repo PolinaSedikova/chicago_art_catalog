@@ -46,4 +46,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get switchLocaleTooltip => 'Сменить язык';
+
+  @override
+  String get noData => 'Нет данных';
+
+  @override
+  String get errorNoConnection => 'Нет связи с сервером. Проверьте интернет';
+
+  @override
+  String get errorTimeout => 'Сервер долго не отвечает';
+
+  @override
+  String get errorNotFound => 'Такой записи нет';
+
+  @override
+  String errorServer(String code) {
+    return 'Ошибка сервера ($code)';
+  }
+
+  @override
+  String get errorBadResponse => 'Сервер прислал непонятный ответ';
+
+  @override
+  String get actionRetry => 'Повторить';
 }

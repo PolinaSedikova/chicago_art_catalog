@@ -18,5 +18,19 @@
   "relatedArtworksTitle": "Другие работы этого автора",
   "artworkNotFound": "Экспонат не найден",
   "switchThemeTooltip": "Переключить тему",
-  "switchLocaleTooltip": "Сменить язык"
+  "switchLocaleTooltip": "Сменить язык",
+  "noData": "Нет данных",
+  "errorNoConnection": "Нет связи с сервером. Проверьте интернет",
+  "errorTimeout": "Сервер долго не отвечает",
+  "errorNotFound": "Такой записи нет",
+  "errorServer": "Ошибка сервера ({code})",
+  "@errorServer": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorBadResponse": "Сервер прислал непонятный ответ",
+  "actionRetry": "Повторить"
 }
