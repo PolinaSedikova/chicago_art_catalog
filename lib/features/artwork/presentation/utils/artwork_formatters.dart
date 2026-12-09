@@ -10,5 +10,5 @@ extension ArtworkModelFormatting on ArtworkModel {
   String get initialLetter =>
       title.isNotEmpty ? title.characters.first.toUpperCase() : '?';
 
-  String get subtitle => '$artistDisplay, $dateDisplay';
+  String get subtitle => [?artistDisplay, ?dateDisplay].join(', ');
 }

@@ -39,11 +39,17 @@ class RelatedArtworksSection extends StatelessWidget {
     );
   }
 
-  Widget _buildTile(BuildContext context, ArtworkModel item, ColorScheme colorScheme) {
+  Widget _buildTile(
+    BuildContext context,
+    ArtworkModel item,
+    ColorScheme colorScheme,
+  ) {
     return ListTile(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.4)),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+        ),
       ),
       leading: CircleAvatar(
         backgroundColor: colorScheme.secondaryContainer,
@@ -53,7 +59,7 @@ class RelatedArtworksSection extends StatelessWidget {
         ),
       ),
       title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(item.dateDisplay),
+      subtitle: Text(item.dateDisplay ?? context.l10n.noData),
       trailing: const Icon(Icons.arrow_forward_ios, size: 14),
       onTap: () => context.push('/artwork/${item.id}'),
     );
