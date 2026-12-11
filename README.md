@@ -81,6 +81,17 @@ dart run build_runner build --delete-conflicting-outputs
 
 ## Скриншоты
 
+### ЛР-3 — данные из сети
+
+| | |
+|---|---|
+| ![Список, светлая тема](screenshots/lab3_list_light.png) | ![Список, тёмная тема](screenshots/lab3_list_dark.png) |
+| ![Список, русский язык](screenshots/lab3_list_ru.png) | ![Поиск по сети](screenshots/lab3_search_ru.png) |
+| ![Ничего не найдено](screenshots/lab3_empty_ru.png) | ![Ошибка с кнопкой «Повторить»](screenshots/lab3_error.png) |
+| ![Деталь](screenshots/lab3_detail.png) | ![Полноэкранный просмотр](screenshots/lab3_fullscreen.png) |
+
+### ЛР-2 — моки
+
 ![alt text](screenshots/list_narrow.png)
 ![alt text](screenshots/list_wide_black.png)
 ![alt text](screenshots/list_wide_nothing_found.png)
