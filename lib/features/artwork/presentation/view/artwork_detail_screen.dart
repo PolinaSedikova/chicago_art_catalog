@@ -75,7 +75,6 @@ class _DetailContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
 
     return SingleChildScrollView(
@@ -83,38 +82,7 @@ class _DetailContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: double.infinity,
-            height: 340,
-            decoration: BoxDecoration(
-              color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            clipBehavior: Clip.antiAlias,
-            alignment: Alignment.center,
-            child: artwork.imageId != null && ImageSources.canLoadImages
-                ? Image.network(
-                    ImageSources.getArtworkImageUrl(artwork.imageId!),
-                    headers: ImageSources.headers,
-                    width: double.infinity,
-                    height: 340,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => Text(
-                      artwork.initialLetter,
-                      style: theme.textTheme.displayLarge?.copyWith(
-                        color: colorScheme.onPrimaryContainer,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  )
-                : Text(
-                    artwork.initialLetter,
-                    style: theme.textTheme.displayLarge?.copyWith(
-                      color: colorScheme.onPrimaryContainer,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-          ),
+          _ArtworkImage(artwork: artwork),
           const SizedBox(height: 20),
           Text(
             artwork.title,
@@ -172,6 +140,118 @@ class _AttributeTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ArtworkImage extends StatelessWidget {
+  const _ArtworkImage({required this.artwork});
+
+  final ArtworkModel artwork;
+
+  @override
+  Widget build(BuildContext context) {
+    final imageId = artwork.imageId;
+
+    if (imageId == null || !ImageSources.canLoadImages) {
+      return _ImagePlaceholder(artwork: artwork);
+    }
+
+    return Semantics(
+      button: true,
+      label: artwork.title,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.zoomIn,
+        child: GestureDetector(
+          onTap: () => Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute<void>(
+              builder: (_) => _FullScreenImage(artwork: artwork),
+            ),
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            height: 420,
+            child: Image.network(
+              ImageSources.getArtworkImageUrl(imageId),
+              headers: ImageSources.headers,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) =>
+                  _ImagePlaceholder(artwork: artwork),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ImagePlaceholder extends StatelessWidget {
+  const _ImagePlaceholder({required this.artwork});
+
+  final ArtworkModel artwork;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Container(
+      width: double.infinity,
+      height: 220,
+      decoration: BoxDecoration(
+        color: colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        artwork.initialLetter,
+        style: theme.textTheme.displayLarge?.copyWith(
+          color: colorScheme.onPrimaryContainer,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+class _FullScreenImage extends StatelessWidget {
+  const _FullScreenImage({required this.artwork});
+
+  final ArtworkModel artwork;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          artwork.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+      body: SafeArea(
+        child: InteractiveViewer(
+          minScale: 1,
+          maxScale: 4,
+          child: Center(
+            child: Image.network(
+              ImageSources.getArtworkImageUrl(artwork.imageId!),
+              headers: ImageSources.headers,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) => const Icon(
+                Icons.broken_image_outlined,
+                color: Colors.white54,
+                size: 64,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
