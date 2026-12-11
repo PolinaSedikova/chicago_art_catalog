@@ -89,6 +89,7 @@ dart run build_runner build --delete-conflicting-outputs
 | ![Список, русский язык](screenshots/lab3_list_ru.png) | ![Поиск по сети](screenshots/lab3_search_ru.png) |
 | ![Ничего не найдено](screenshots/lab3_empty_ru.png) | ![Ошибка с кнопкой «Повторить»](screenshots/lab3_error.png) |
 | ![Деталь](screenshots/lab3_detail.png) | ![Полноэкранный просмотр](screenshots/lab3_fullscreen.png) |
+| ![Android: список](screenshots/lab3_android_list.png) | ![Android: деталь](screenshots/lab3_android_detail.png) |
 
 ### ЛР-2 — моки
 
