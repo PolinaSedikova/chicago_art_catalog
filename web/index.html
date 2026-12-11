@@ -21,11 +21,20 @@
   <meta name="description" content="A new Flutter project.">
 
   <!--
-    API Института искусств отвечает 403 на запросы с Referer вида
-    http://localhost:... (браузер подставляет его сам при запросах с dev-сервера).
-    Без Referer запросы проходят, поэтому для всего приложения он отключён.
+    API и картинки Института искусств отвечают 403, если Referer пустой или
+    указывает на localhost/127.0.0.1 (браузер подставляет его сам).
+    На локальной машине отключаем Referer, иначе приложение не получает данные;
+    на реальном домене оставляем политику по умолчанию — там работают и API,
+    и изображения.
   -->
-  <meta name="referrer" content="no-referrer">
+  <script>
+    if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+      const meta = document.createElement('meta');
+      meta.name = 'referrer';
+      meta.content = 'no-referrer';
+      document.head.appendChild(meta);
+    }
+  </script>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
