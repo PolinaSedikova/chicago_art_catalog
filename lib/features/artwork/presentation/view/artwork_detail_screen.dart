@@ -92,9 +92,10 @@ class _DetailContent extends StatelessWidget {
             ),
             clipBehavior: Clip.antiAlias,
             alignment: Alignment.center,
-            child: artwork.imageId != null
+            child: artwork.imageId != null && ImageSources.canLoadImages
                 ? Image.network(
                     ImageSources.getArtworkImageUrl(artwork.imageId!),
+                    headers: ImageSources.headers,
                     width: double.infinity,
                     height: 220,
                     fit: BoxFit.cover,

@@ -38,9 +38,10 @@ class ArtworkCard extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 alignment: Alignment.center,
-                child: artwork.imageId != null
+                child: artwork.imageId != null && ImageSources.canLoadImages
                     ? Image.network(
                         ImageSources.getArtworkImageUrl(artwork.imageId!),
+                        headers: ImageSources.headers,
                         width: 56,
                         height: 56,
                         fit: BoxFit.cover,
