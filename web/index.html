@@ -20,6 +20,13 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="A new Flutter project.">
 
+  <!--
+    API Института искусств отвечает 403 на запросы с Referer вида
+    http://localhost:... (браузер подставляет его сам при запросах с dev-сервера).
+    Без Referer запросы проходят, поэтому для всего приложения он отключён.
+  -->
+  <meta name="referrer" content="no-referrer">
+
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
