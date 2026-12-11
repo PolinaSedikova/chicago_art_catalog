@@ -85,7 +85,7 @@ class _DetailContent extends StatelessWidget {
         children: [
           Container(
             width: double.infinity,
-            height: 220,
+            height: 340,
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer,
               borderRadius: BorderRadius.circular(16),
@@ -97,8 +97,8 @@ class _DetailContent extends StatelessWidget {
                     ImageSources.getArtworkImageUrl(artwork.imageId!),
                     headers: ImageSources.headers,
                     width: double.infinity,
-                    height: 220,
-                    fit: BoxFit.cover,
+                    height: 340,
+                    fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) => Text(
                       artwork.initialLetter,
                       style: theme.textTheme.displayLarge?.copyWith(
