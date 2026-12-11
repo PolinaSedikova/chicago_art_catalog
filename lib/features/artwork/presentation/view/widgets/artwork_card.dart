@@ -18,7 +18,9 @@ class ArtworkCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+        ),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -36,9 +38,10 @@ class ArtworkCard extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 alignment: Alignment.center,
-                child: artwork.imageId.isNotEmpty
+                child: artwork.imageId != null && ImageSources.canLoadImages
                     ? Image.network(
-                        ImageSources.getArtworkImageUrl(artwork.imageId),
+                        ImageSources.getArtworkImageUrl(artwork.imageId!),
+                        headers: ImageSources.headers,
                         width: 56,
                         height: 56,
                         fit: BoxFit.cover,
@@ -71,31 +74,32 @@ class ArtworkCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      artwork.artistDisplay,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.primary,
+                    if (artwork.artistDisplay case final artist?) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        artist,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.primary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      artwork.mediumDisplay,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                    ],
+                    if (artwork.mediumDisplay case final medium?) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        medium,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    ],
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right,
-                color: colorScheme.onSurfaceVariant,
-              ),
+              Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
             ],
           ),
         ),

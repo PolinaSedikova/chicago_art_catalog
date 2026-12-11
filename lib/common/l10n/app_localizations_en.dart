@@ -46,4 +46,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get switchLocaleTooltip => 'Switch language';
+
+  @override
+  String get noData => 'No data';
+
+  @override
+  String get errorNoConnection =>
+      'No connection to the server. Check your internet';
+
+  @override
+  String get errorTimeout => 'The server took too long to respond';
+
+  @override
+  String get errorNotFound => 'This record does not exist';
+
+  @override
+  String errorServer(String code) {
+    return 'Server error ($code)';
+  }
+
+  @override
+  String get errorBadResponse => 'The server returned an unexpected response';
+
+  @override
+  String get actionRetry => 'Retry';
 }

@@ -18,5 +18,19 @@
   "relatedArtworksTitle": "Other works by this artist",
   "artworkNotFound": "Artwork not found",
   "switchThemeTooltip": "Switch theme",
-  "switchLocaleTooltip": "Switch language"
+  "switchLocaleTooltip": "Switch language",
+  "noData": "No data",
+  "errorNoConnection": "No connection to the server. Check your internet",
+  "errorTimeout": "The server took too long to respond",
+  "errorNotFound": "This record does not exist",
+  "errorServer": "Server error ({code})",
+  "@errorServer": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorBadResponse": "The server returned an unexpected response",
+  "actionRetry": "Retry"
 }

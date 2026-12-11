@@ -1,45 +1,79 @@
-import '../domain/artwork_model.dart';
-import '../domain/i_artwork_repository.dart';
-import 'artwork_mocks.dart';
+import 'package:chicago_art_catalog/common/network/load_exception.dart';
+import 'package:chicago_art_catalog/features/artwork/data/data_sources/i_artwork_data_source.dart';
+import 'package:chicago_art_catalog/features/artwork/data/mappers/artwork_mapper.dart';
+import 'package:chicago_art_catalog/features/artwork/domain/artwork_model.dart';
+import 'package:chicago_art_catalog/features/artwork/domain/i_artwork_repository.dart';
 
-class ArtworkRepository implements IArtworkRepository {
-  @override
-  Future<List<ArtworkModel>> getAllArtworks() async {
-    await Future.delayed(const Duration(milliseconds: 100));
-    return mockArtworks;
-  }
+final class ArtworkRepository implements IArtworkRepository {
+  const ArtworkRepository(this._dataSource);
 
-  @override
-  Future<List<ArtworkModel>> searchArtworks(String query) async {
-    await Future.delayed(const Duration(milliseconds: 100));
-    final trimmed = query.trim().toLowerCase();
-    if (trimmed.isEmpty) return mockArtworks;
+  static const int _relatedLimit = 6;
+  static const int _relatedCount = 3;
 
-    return mockArtworks.where((artwork) {
-      final titleMatch = artwork.title.toLowerCase().contains(trimmed);
-      final artistMatch = artwork.artistDisplay.toLowerCase().contains(trimmed);
-      return titleMatch || artistMatch;
-    }).toList();
-  }
+  final IArtworkDataSource _dataSource;
 
   @override
-  Future<ArtworkModel?> getArtworkById(int id) async {
-    await Future.delayed(const Duration(milliseconds: 50));
-    try {
-      return mockArtworks.firstWhere((art) => art.id == id);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  @override
-  Future<List<ArtworkModel>> getRelatedArtworks({
-    required int currentId,
-    required String artistDisplay,
+  Future<List<ArtworkModel>> getArtworks({
+    required int offset,
+    required int limit,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 50));
-    return mockArtworks
-        .where((art) => art.id != currentId && art.artistDisplay == artistDisplay)
-        .toList();
+    final response = await _dataSource.search(offset: offset, limit: limit);
+    return [for (final artwork in response.data) artwork.toModel()];
+  }
+
+  @override
+  Future<List<ArtworkModel>> searchArtworks(
+    String query, {
+    int offset = 0,
+    int limit = 10,
+  }) async {
+    final response = await _dataSource.search(
+      query: query,
+      offset: offset,
+      limit: limit,
+    );
+    return [for (final artwork in response.data) artwork.toModel()];
+  }
+
+  @override
+  Future<ArtworkModel> getArtwork(int id) =>
+      _loadArtwork(id, includeRelated: true);
+
+  @override
+  Future<List<ArtworkModel>> getArtworksByIds(List<int> ids) async {
+    if (ids.isEmpty) return const [];
+    return Future.wait([for (final id in ids) _loadArtwork(id)]);
+  }
+
+  Future<ArtworkModel> _loadArtwork(
+    int id, {
+    bool includeRelated = false,
+  }) async {
+    final response = await _dataSource.getArtwork(id);
+    final artwork = response.data;
+    if (artwork == null) {
+      throw const BadResponseException();
+    }
+
+    var relatedIds = const <int>[];
+    if (includeRelated) {
+      final artistId = artwork.artistId;
+      if (artistId != null) {
+        try {
+          final related = await _dataSource.getByArtist(
+            artistId,
+            limit: _relatedLimit,
+          );
+          relatedIds = [
+            for (final item in related.data)
+              if (item.id != artwork.id) item.id,
+          ].take(_relatedCount).toList();
+        } on LoadException {
+          relatedIds = const [];
+        }
+      }
+    }
+
+    return artwork.toModel(relatedIds: relatedIds);
   }
 }
