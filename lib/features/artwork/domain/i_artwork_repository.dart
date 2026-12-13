@@ -1,3 +1,4 @@
+import 'artwork_details_model.dart';
 import 'artwork_model.dart';
 
 abstract interface class IArtworkRepository {
@@ -12,7 +13,5 @@ abstract interface class IArtworkRepository {
     int limit = 10,
   });
 
-  Future<ArtworkModel> getArtwork(int id);
-
-  Future<List<ArtworkModel>> getArtworksByIds(List<int> ids);
+  Future<ArtworkDetailsModel> getArtworkDetails(int id);
 }

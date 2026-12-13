@@ -2,7 +2,7 @@ import 'package:chicago_art_catalog/features/artwork/data/dto/artwork_dto.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/artwork_model.dart';
 
 extension ArtworkDtoMapper on ArtworkDto {
-  ArtworkModel toModel({List<int> relatedIds = const []}) {
+  ArtworkModel toModel() {
     return ArtworkModel(
       id: id,
       title: _nonEmpty(title) ?? '#$id',
@@ -13,7 +13,6 @@ extension ArtworkDtoMapper on ArtworkDto {
       artistId: artistId,
       classificationTitle: _nonEmpty(classificationTitle),
       departmentTitle: _nonEmpty(departmentTitle),
-      relatedIds: relatedIds,
     );
   }
 }

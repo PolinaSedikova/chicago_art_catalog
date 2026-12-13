@@ -9,7 +9,6 @@ final class ArtworkModel {
     this.artistId,
     this.classificationTitle,
     this.departmentTitle,
-    this.relatedIds = const [],
   });
 
   final int id;
@@ -21,5 +20,4 @@ final class ArtworkModel {
   final int? artistId;
   final String? classificationTitle;
   final String? departmentTitle;
-  final List<int> relatedIds;
 }

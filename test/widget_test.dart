@@ -5,6 +5,7 @@ import 'package:chicago_art_catalog/common/l10n/app_localizations.dart';
 import 'package:chicago_art_catalog/common/l10n/locale_cubit.dart';
 import 'package:chicago_art_catalog/common/network/load_exception.dart';
 import 'package:chicago_art_catalog/common/theme/theme_cubit.dart';
+import 'package:chicago_art_catalog/features/artwork/domain/artwork_details_model.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/artwork_model.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/i_artwork_repository.dart';
 import 'package:chicago_art_catalog/features/artwork/presentation/bloc/list/artwork_list_cubit.dart';
@@ -17,6 +18,16 @@ const _seurat = ArtworkModel(
   artistDisplay: 'Georges Seurat',
   dateDisplay: '1884/86',
   mediumDisplay: 'Oil on canvas',
+  artistId: 40810,
+);
+
+const _seuratStudy = ArtworkModel(
+  id: 61616,
+  title: 'Oil Sketch for La Grande Jatte',
+  artistDisplay: 'Georges Seurat',
+  dateDisplay: '1884',
+  mediumDisplay: 'Oil on panel',
+  artistId: 40810,
 );
 
 class _FakeArtworkRepository implements IArtworkRepository {
@@ -47,18 +58,19 @@ class _FakeArtworkRepository implements IArtworkRepository {
   }
 
   @override
-  Future<ArtworkModel> getArtwork(int id) async {
+  Future<ArtworkDetailsModel> getArtworkDetails(int id) async {
     _detailCalls++;
     if (_detailCalls <= failuresBeforeSuccess) {
       throw const NoConnectionException();
     }
-    return artworks.firstWhere((artwork) => artwork.id == id);
+    final artwork = artworks.firstWhere((item) => item.id == id);
+    return ArtworkDetailsModel(
+      artwork: artwork,
+      related: artworks
+          .where((item) => item.id != artwork.id)
+          .toList(growable: false),
+    );
   }
-
-  @override
-  Future<List<ArtworkModel>> getArtworksByIds(List<int> ids) async => [
-    for (final id in ids) artworks.firstWhere((artwork) => artwork.id == id),
-  ];
 }
 
 Widget _localized(Widget child) {
@@ -111,16 +123,18 @@ void main() {
     expect(find.text('Catalog is empty'), findsOneWidget);
   });
 
-  testWidgets('деталь грузится своим запросом и показывает связанные', (
-    tester,
-  ) async {
+  testWidgets('деталь приходит вместе со связанными работами', (tester) async {
     await tester.pumpWidget(
-      _detailHost(_FakeArtworkRepository([_seurat]), _seurat.id),
+      _detailHost(
+        _FakeArtworkRepository(const [_seurat, _seuratStudy]),
+        _seurat.id,
+      ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('A Sunday on La Grande Jatte'), findsWidgets);
     expect(find.text('Georges Seurat'), findsOneWidget);
+    expect(find.text('Oil Sketch for La Grande Jatte'), findsOneWidget);
   });
 
   testWidgets('ошибка сети показывает «Повторить», повтор загружает деталь', (
@@ -128,7 +142,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _detailHost(
-        _FakeArtworkRepository([_seurat], failuresBeforeSuccess: 1),
+        _FakeArtworkRepository(const [_seurat], failuresBeforeSuccess: 1),
         _seurat.id,
       ),
     );

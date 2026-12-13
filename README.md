@@ -3,7 +3,7 @@
 Учебное кроссплатформенное приложение на Flutter.
 
 ЛР-3 «Сеть»: моки из ЛР-2 заменены реальными данными из [Art Institute of Chicago API](https://api.artic.edu/docs/).
-Список с поиском и бесконечной пагинацией, деталь со связанными работами (параллельная загрузка),
+Список с поиском и бесконечной пагинацией, деталь со связанными работами (приходят вторым запросом),
 обработка ошибок с кнопкой «Повторить», светлая и тёмная тема, русский и английский интерфейс.
 
 ## Запуск проекта
@@ -43,7 +43,7 @@ flutter run -d android
 | `lib/features/artwork/data/api/artwork_api.dart` | `ArtworkApi`: один метод на один адрес сервера, возвращает DTO |
 | `lib/features/artwork/data/data_sources/` | `IArtworkDataSource` и `NetworkArtworkDataSource`: вызывают API, ловят `DioException` и бросают `LoadException` |
 | `lib/features/artwork/data/mappers/artwork_mapper.dart` | `ArtworkDtoMapper`: перевод DTO в доменную модель `ArtworkModel` |
-| `lib/features/artwork/data/artwork_repository.dart` | `ArtworkRepository`: DTO → модели, пагинация, параллельная загрузка связанных записей через `Future.wait` |
+| `lib/features/artwork/data/artwork_repository.dart` | `ArtworkRepository`: DTO → модели, пагинация, деталь вместе со связанными работами |
 | `lib/features/artwork/presentation/bloc/list/` | `ArtworkListCubit`: загрузка, поиск с дебаунсом 400 мс, `loadMore`, состояния загрузки/ошибки |
 | `lib/features/artwork/presentation/bloc/detail/` | `ArtworkDetailBloc`: события `Opened/Retried`, состояния `Loading/Loaded/NotFound/Failure` |
 | `lib/app.dart` | Сборка всей цепочки зависимостей в корне приложения |
@@ -55,8 +55,9 @@ flutter run -d android
 | Список (страница) | `GET /artworks/search?query[exists][field]=image_id&fields=…&limit=10&page=N` | Постраничная выдача работ, у которых есть изображение |
 | Поиск | `GET /artworks/search?query[bool][must][0][multi_match][query]=…&query[bool][must][0][multi_match][fields][0]=title&query[bool][must][0][multi_match][fields][1]=artist_title&query[bool][must][1][exists][field]=image_id&limit=10&page=N` | Полнотекстовый поиск по названию и автору; пустой результат — «Ничего не найдено» |
 | Деталь | `GET /artworks/{id}?fields=…` | Карточка экспоната; на неизвестный id сервер отдаёт 404 |
-| Связанные (id) | `GET /artworks/search?query[term][artist_id]={artistId}&fields=…&limit=6` | Берём id других работ того же автора |
-| Связанные (карточки) | `GET /artworks/{id}?fields=…` × 3 параллельно | `Future.wait` в репозитории, как требует «желательный» пункт задания |
+| Связанные | `GET /artworks/search?query[term][artist_id]={artistId}&fields=…&limit=6` | Другие работы того же автора; ответ уже содержит все поля, поэтому отдельные запросы за каждой работой не нужны |
+
+Итого на открытие детали — **два запроса** (запись + работы автора), на страницу списка — один.
 
 Особенности источника, заложенные в код:
 

@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:chicago_art_catalog/common/network/load_exception.dart';
-import 'package:chicago_art_catalog/features/artwork/domain/artwork_model.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/i_artwork_repository.dart';
 import 'package:chicago_art_catalog/features/artwork/presentation/bloc/detail/artwork_detail_event.dart';
 import 'package:chicago_art_catalog/features/artwork/presentation/bloc/detail/artwork_detail_state.dart';
@@ -19,20 +18,10 @@ class ArtworkDetailBloc extends Bloc<ArtworkDetailEvent, ArtworkDetailState> {
   ) async {
     emit(const ArtworkDetailLoading());
     try {
-      final artwork = await _repository.getArtwork(event.id);
+      final details = await _repository.getArtworkDetails(event.id);
       if (isClosed) return;
 
-      var related = const <ArtworkModel>[];
-      if (artwork.relatedIds.isNotEmpty) {
-        try {
-          related = await _repository.getArtworksByIds(artwork.relatedIds);
-        } on LoadException {
-          related = const <ArtworkModel>[];
-        }
-        if (isClosed) return;
-      }
-
-      emit(ArtworkDetailLoaded(artwork, related: related));
+      emit(ArtworkDetailLoaded(details.artwork, related: details.related));
     } on NotFoundException {
       if (isClosed) return;
       emit(ArtworkDetailNotFound(event.id));

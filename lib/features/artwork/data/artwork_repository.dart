@@ -1,6 +1,7 @@
 import 'package:chicago_art_catalog/common/network/load_exception.dart';
 import 'package:chicago_art_catalog/features/artwork/data/data_sources/i_artwork_data_source.dart';
 import 'package:chicago_art_catalog/features/artwork/data/mappers/artwork_mapper.dart';
+import 'package:chicago_art_catalog/features/artwork/domain/artwork_details_model.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/artwork_model.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/i_artwork_repository.dart';
 
@@ -35,45 +36,34 @@ final class ArtworkRepository implements IArtworkRepository {
     return [for (final artwork in response.data) artwork.toModel()];
   }
 
+  /// Деталь и связанные — два запроса: запись по id и работы того же автора.
+  /// Ответ поиска по автору уже содержит все поля, поэтому каждая связанная
+  /// работа не догружается отдельно.
   @override
-  Future<ArtworkModel> getArtwork(int id) =>
-      _loadArtwork(id, includeRelated: true);
-
-  @override
-  Future<List<ArtworkModel>> getArtworksByIds(List<int> ids) async {
-    if (ids.isEmpty) return const [];
-    return Future.wait([for (final id in ids) _loadArtwork(id)]);
-  }
-
-  Future<ArtworkModel> _loadArtwork(
-    int id, {
-    bool includeRelated = false,
-  }) async {
+  Future<ArtworkDetailsModel> getArtworkDetails(int id) async {
     final response = await _dataSource.getArtwork(id);
     final artwork = response.data;
     if (artwork == null) {
       throw const BadResponseException();
     }
 
-    var relatedIds = const <int>[];
-    if (includeRelated) {
-      final artistId = artwork.artistId;
-      if (artistId != null) {
-        try {
-          final related = await _dataSource.getByArtist(
-            artistId,
-            limit: _relatedLimit,
-          );
-          relatedIds = [
-            for (final item in related.data)
-              if (item.id != artwork.id) item.id,
-          ].take(_relatedCount).toList();
-        } on LoadException {
-          relatedIds = const [];
-        }
+    var related = const <ArtworkModel>[];
+    final artistId = artwork.artistId;
+    if (artistId != null) {
+      try {
+        final relatedResponse = await _dataSource.getByArtist(
+          artistId,
+          limit: _relatedLimit,
+        );
+        related = [
+          for (final item in relatedResponse.data)
+            if (item.id != artwork.id) item.toModel(),
+        ].take(_relatedCount).toList();
+      } on LoadException {
+        related = const [];
       }
     }
 
-    return artwork.toModel(relatedIds: relatedIds);
+    return ArtworkDetailsModel(artwork: artwork.toModel(), related: related);
   }
 }
