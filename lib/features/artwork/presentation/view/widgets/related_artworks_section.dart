@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:chicago_art_catalog/common/theme/image_sources.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/artwork_model.dart';
 import 'package:chicago_art_catalog/features/artwork/presentation/utils/artwork_formatters.dart';
 
@@ -39,23 +40,65 @@ class RelatedArtworksSection extends StatelessWidget {
     );
   }
 
-  Widget _buildTile(BuildContext context, ArtworkModel item, ColorScheme colorScheme) {
+  Widget _buildTile(
+    BuildContext context,
+    ArtworkModel item,
+    ColorScheme colorScheme,
+  ) {
     return ListTile(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.4)),
-      ),
-      leading: CircleAvatar(
-        backgroundColor: colorScheme.secondaryContainer,
-        child: Text(
-          item.initialLetter,
-          style: TextStyle(color: colorScheme.onSecondaryContainer),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.4),
         ),
       ),
+      leading: _RelatedThumbnail(artwork: item),
       title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(item.dateDisplay),
+      subtitle: Text(item.dateDisplay ?? context.l10n.noData),
       trailing: const Icon(Icons.arrow_forward_ios, size: 14),
       onTap: () => context.push('/artwork/${item.id}'),
+    );
+  }
+}
+
+class _RelatedThumbnail extends StatelessWidget {
+  const _RelatedThumbnail({required this.artwork});
+
+  final ArtworkModel artwork;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final imageId = artwork.imageId;
+
+    final placeholder = Container(
+      width: 44,
+      height: 44,
+      color: colorScheme.secondaryContainer,
+      alignment: Alignment.center,
+      child: Text(
+        artwork.initialLetter,
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: colorScheme.onSecondaryContainer,
+        ),
+      ),
+    );
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: imageId != null && ImageSources.canLoadImages
+            ? Image.network(
+                ImageSources.getArtworkImageUrl(imageId),
+                headers: ImageSources.headers,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => placeholder,
+              )
+            : placeholder,
+      ),
     );
   }
 }

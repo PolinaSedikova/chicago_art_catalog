@@ -1,25 +1,33 @@
-import '../../../domain/artwork_model.dart';
+import 'package:chicago_art_catalog/common/network/load_exception.dart';
+import 'package:chicago_art_catalog/features/artwork/domain/artwork_model.dart';
 
 sealed class ArtworkListState {
-  const ArtworkListState();
+  const ArtworkListState({required this.query});
+
+  final String query;
 }
 
 final class ArtworkListLoading extends ArtworkListState {
-  const ArtworkListLoading();
+  const ArtworkListLoading({required super.query});
 }
 
 final class ArtworkListLoaded extends ArtworkListState {
-  final List<ArtworkModel> artworks;
-  final String query;
-
   const ArtworkListLoaded({
-    required this.artworks,
-    this.query = '',
+    required super.query,
+    required this.items,
+    required this.hasMore,
+    this.isLoadingMore = false,
+    this.loadMoreError,
   });
+
+  final List<ArtworkModel> items;
+  final bool hasMore;
+  final bool isLoadingMore;
+  final LoadException? loadMoreError;
 }
 
-final class ArtworkListEmpty extends ArtworkListState {
-  final String query;
+final class ArtworkListFailure extends ArtworkListState {
+  const ArtworkListFailure({required super.query, required this.error});
 
-  const ArtworkListEmpty({required this.query});
+  final LoadException error;
 }
