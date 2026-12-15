@@ -16,12 +16,16 @@ final class ArtworkListLoaded extends ArtworkListState {
     required super.query,
     required this.items,
     required this.hasMore,
+    this.fromCache = false,
     this.isLoadingMore = false,
     this.loadMoreError,
   });
 
   final List<ArtworkModel> items;
   final bool hasMore;
+
+  /// Страница прочитана из локального хранилища: сеть недоступна.
+  final bool fromCache;
   final bool isLoadingMore;
   final LoadException? loadMoreError;
 }

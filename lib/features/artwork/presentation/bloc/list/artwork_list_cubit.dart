@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:chicago_art_catalog/common/network/load_exception.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/artwork_model.dart';
+import 'package:chicago_art_catalog/features/artwork/domain/artwork_page_model.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/i_artwork_repository.dart';
 import 'package:chicago_art_catalog/features/artwork/presentation/bloc/list/artwork_list_state.dart';
 
@@ -16,7 +17,6 @@ class ArtworkListCubit extends Cubit<ArtworkListState> {
   final IArtworkRepository _repository;
 
   Timer? _searchTimer;
-  int _loadedCount = 0;
 
   Future<void> load() => _load('');
 
@@ -42,28 +42,33 @@ class ArtworkListCubit extends Cubit<ArtworkListState> {
         query: current.query,
         items: current.items,
         hasMore: true,
+        fromCache: current.fromCache,
         isLoadingMore: true,
       ),
     );
 
     try {
-      final next = current.query.isEmpty
-          ? await _repository.getArtworks(
-              offset: _loadedCount,
-              limit: _pageSize,
-            )
-          : await _repository.searchArtworks(
-              current.query,
-              offset: _loadedCount,
-              limit: _pageSize,
-            );
+      final ArtworkPageModel next;
+      if (current.query.isEmpty) {
+        next = await _repository.getArtworks(
+          offset: current.items.length,
+          limit: _pageSize,
+        );
+      } else {
+        final found = await _repository.searchArtworks(
+          current.query,
+          offset: current.items.length,
+          limit: _pageSize,
+        );
+        next = ArtworkPageModel(items: found);
+      }
       if (isClosed || state.query != current.query) return;
-      _loadedCount += next.length;
       emit(
         ArtworkListLoaded(
           query: current.query,
-          items: _merge(current.items, next),
-          hasMore: next.length == _pageSize,
+          items: _merge(current.items, next.items),
+          hasMore: next.items.length == _pageSize,
+          fromCache: current.fromCache || next.fromCache,
         ),
       );
     } on LoadException catch (error) {
@@ -73,6 +78,7 @@ class ArtworkListCubit extends Cubit<ArtworkListState> {
           query: current.query,
           items: current.items,
           hasMore: true,
+          fromCache: current.fromCache,
           loadMoreError: error,
         ),
       );
@@ -80,23 +86,26 @@ class ArtworkListCubit extends Cubit<ArtworkListState> {
   }
 
   Future<void> _load(String query) async {
-    _loadedCount = 0;
     emit(ArtworkListLoading(query: query));
     try {
-      final items = query.isEmpty
-          ? await _repository.getArtworks(offset: 0, limit: _pageSize)
-          : await _repository.searchArtworks(
-              query,
-              offset: 0,
-              limit: _pageSize,
-            );
+      final ArtworkPageModel page;
+      if (query.isEmpty) {
+        page = await _repository.getArtworks(offset: 0, limit: _pageSize);
+      } else {
+        final found = await _repository.searchArtworks(
+          query,
+          offset: 0,
+          limit: _pageSize,
+        );
+        page = ArtworkPageModel(items: found);
+      }
       if (isClosed || state.query != query) return;
-      _loadedCount = items.length;
       emit(
         ArtworkListLoaded(
           query: query,
-          items: items,
-          hasMore: items.length == _pageSize,
+          items: page.items,
+          hasMore: page.items.length == _pageSize,
+          fromCache: page.fromCache,
         ),
       );
     } on LoadException catch (error) {

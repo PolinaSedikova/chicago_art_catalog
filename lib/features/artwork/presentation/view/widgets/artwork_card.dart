@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:chicago_art_catalog/common/navigation/app_router.dart';
 import 'package:chicago_art_catalog/common/theme/image_sources.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/artwork_model.dart';
 import 'package:chicago_art_catalog/features/artwork/presentation/utils/artwork_formatters.dart';
 
 class ArtworkCard extends StatelessWidget {
   final ArtworkModel artwork;
+  final VoidCallback? onTap;
 
-  const ArtworkCard({super.key, required this.artwork});
+  const ArtworkCard({super.key, required this.artwork, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,7 @@ class ArtworkCard extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => context.push('/artwork/${artwork.id}'),
+        onTap: onTap ?? () => context.push(AppRoutes.detail(artwork.id)),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(

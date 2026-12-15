@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:chicago_art_catalog/common/l10n/l10n_extensions.dart';
 import 'package:chicago_art_catalog/common/theme/image_sources.dart';
+import 'package:chicago_art_catalog/common/widgets/app_scaffold.dart';
 import 'package:chicago_art_catalog/common/widgets/load_error_view.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/artwork_model.dart';
 import 'package:chicago_art_catalog/features/artwork/domain/i_artwork_repository.dart';
@@ -8,6 +10,7 @@ import 'package:chicago_art_catalog/features/artwork/presentation/bloc/detail/ar
 import 'package:chicago_art_catalog/features/artwork/presentation/bloc/detail/artwork_detail_event.dart';
 import 'package:chicago_art_catalog/features/artwork/presentation/bloc/detail/artwork_detail_state.dart';
 import 'package:chicago_art_catalog/features/artwork/presentation/utils/artwork_formatters.dart';
+import 'package:chicago_art_catalog/features/artwork/presentation/view/widgets/favorite_button.dart';
 import 'package:chicago_art_catalog/features/artwork/presentation/view/widgets/related_artworks_section.dart';
 
 class ArtworkDetailScreen extends StatelessWidget {
@@ -31,18 +34,24 @@ class _ArtworkDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: BlocBuilder<ArtworkDetailBloc, ArtworkDetailState>(
-          builder: (context, state) {
-            return Text(
-              state is ArtworkDetailLoaded ? state.artwork.title : '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            );
-          },
+    return AppScaffold(
+      title: BlocBuilder<ArtworkDetailBloc, ArtworkDetailState>(
+        builder: (context, state) => Text(
+          state is ArtworkDetailLoaded ? state.artwork.title : '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
+      actions: [
+        BlocBuilder<ArtworkDetailBloc, ArtworkDetailState>(
+          builder: (context, state) => switch (state) {
+            ArtworkDetailLoaded(:final artwork) => FavoriteButton(
+              artwork: artwork,
+            ),
+            _ => const SizedBox.shrink(),
+          },
+        ),
+      ],
       body: BlocBuilder<ArtworkDetailBloc, ArtworkDetailState>(
         builder: (context, state) => switch (state) {
           ArtworkDetailLoading() => const Center(
@@ -91,10 +100,16 @@ class _DetailContent extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _AttributeTile(
-            label: l10n.artistLabel,
-            value: artwork.artistDisplay ?? l10n.noData,
-          ),
+          if (artwork.artistId != null)
+            _AttributeTile(
+              label: l10n.artistLabel,
+              value: artwork.artistDisplay ?? l10n.noData,
+            ),
+          if (artwork.artistId == null && artwork.artistDisplay != null)
+            _AttributeTile(
+              label: l10n.originLabel,
+              value: artwork.artistDisplay!,
+            ),
           _AttributeTile(
             label: l10n.dateLabel,
             value: artwork.dateDisplay ?? l10n.noData,
