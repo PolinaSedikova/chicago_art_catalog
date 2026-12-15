@@ -116,6 +116,12 @@ abstract class AppLocalizations {
   /// **'Clear search'**
   String get searchClear;
 
+  /// No description provided for @actionRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get actionRefresh;
+
   /// No description provided for @emptySearchResult.
   ///
   /// In en, this message translates to:
@@ -133,6 +139,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Artist'**
   String get artistLabel;
+
+  /// No description provided for @originLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin'**
+  String get originLabel;
 
   /// No description provided for @dateLabel.
   ///
@@ -211,6 +223,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get actionRetry;
+
+  /// No description provided for @favoritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favoritesTitle;
+
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet. Open an artwork and tap the star'**
+  String get favoritesEmpty;
+
+  /// No description provided for @actionOpenFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get actionOpenFavorites;
+
+  /// No description provided for @actionAddFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get actionAddFavorite;
+
+  /// No description provided for @actionRemoveFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get actionRemoveFavorite;
+
+  /// No description provided for @actionExportFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Export favorites'**
+  String get actionExportFavorites;
+
+  /// No description provided for @cacheBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the server. Showing saved data'**
+  String get cacheBanner;
+
+  /// No description provided for @selectArtworkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an artwork in the list'**
+  String get selectArtworkHint;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This page does not exist'**
+  String get pageNotFound;
+
+  /// No description provided for @exportSavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved: {path}'**
+  String exportSavedTo(String path);
+
+  /// No description provided for @exportDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The file was handed to the browser, it is in the downloads'**
+  String get exportDownloaded;
+
+  /// No description provided for @exportNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'File export is not available on this platform'**
+  String get exportNotSupported;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the file: {reason}'**
+  String exportFailed(String reason);
 }
 
 class _AppLocalizationsDelegate

@@ -1,8 +1,9 @@
 {
   "@@locale": "ru",
   "catalogTitle": "Институт искусств в Чикаго",
-  "searchHint": "Поиск по названию или художнику...",
+  "searchHint": "Поиск по названию или автору...",
   "searchClear": "Очистить поиск",
+  "actionRefresh": "Обновить",
   "emptySearchResult": "Ничего не найдено по запросу «{query}»",
   "@emptySearchResult": {
     "placeholders": {
@@ -12,7 +13,8 @@
     }
   },
   "emptyCatalog": "Каталог пуст",
-  "artistLabel": "Художник",
+  "artistLabel": "Автор",
+  "originLabel": "Происхождение",
   "dateLabel": "Дата создания",
   "mediumLabel": "Техника",
   "relatedArtworksTitle": "Другие работы этого автора",
@@ -32,5 +34,32 @@
     }
   },
   "errorBadResponse": "Сервер прислал непонятный ответ",
-  "actionRetry": "Повторить"
+  "actionRetry": "Повторить",
+  "favoritesTitle": "Избранное",
+  "favoritesEmpty": "В избранном пока пусто. Откройте работу и нажмите звезду",
+  "actionOpenFavorites": "Избранное",
+  "actionAddFavorite": "Добавить в избранное",
+  "actionRemoveFavorite": "Убрать из избранного",
+  "actionExportFavorites": "Экспортировать избранное",
+  "cacheBanner": "Нет связи с сервером. Показаны сохранённые данные",
+  "selectArtworkHint": "Выберите работу в списке",
+  "pageNotFound": "Такой страницы нет",
+  "exportSavedTo": "Файл сохранён: {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportDownloaded": "Файл отдан браузеру, он в загрузках",
+  "exportNotSupported": "На этой платформе экспорт файла недоступен",
+  "exportFailed": "Не удалось сохранить файл: {reason}",
+  "@exportFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

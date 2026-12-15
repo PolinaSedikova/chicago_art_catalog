@@ -1,8 +1,9 @@
 import 'artwork_details_model.dart';
 import 'artwork_model.dart';
+import 'artwork_page_model.dart';
 
 abstract interface class IArtworkRepository {
-  Future<List<ArtworkModel>> getArtworks({
+  Future<ArtworkPageModel> getArtworks({
     required int offset,
     required int limit,
   });
