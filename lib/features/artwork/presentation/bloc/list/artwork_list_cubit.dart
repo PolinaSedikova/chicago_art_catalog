@@ -17,6 +17,7 @@ class ArtworkListCubit extends Cubit<ArtworkListState> {
   final IArtworkRepository _repository;
 
   Timer? _searchTimer;
+  int _loadedCount = 0;
 
   Future<void> load() => _load('');
 
@@ -51,18 +52,19 @@ class ArtworkListCubit extends Cubit<ArtworkListState> {
       final ArtworkPageModel next;
       if (current.query.isEmpty) {
         next = await _repository.getArtworks(
-          offset: current.items.length,
+          offset: _loadedCount,
           limit: _pageSize,
         );
       } else {
         final found = await _repository.searchArtworks(
           current.query,
-          offset: current.items.length,
+          offset: _loadedCount,
           limit: _pageSize,
         );
         next = ArtworkPageModel(items: found);
       }
       if (isClosed || state.query != current.query) return;
+      _loadedCount += next.items.length;
       emit(
         ArtworkListLoaded(
           query: current.query,
@@ -86,6 +88,7 @@ class ArtworkListCubit extends Cubit<ArtworkListState> {
   }
 
   Future<void> _load(String query) async {
+    _loadedCount = 0;
     emit(ArtworkListLoading(query: query));
     try {
       final ArtworkPageModel page;
@@ -100,6 +103,7 @@ class ArtworkListCubit extends Cubit<ArtworkListState> {
         page = ArtworkPageModel(items: found);
       }
       if (isClosed || state.query != query) return;
+      _loadedCount = page.items.length;
       emit(
         ArtworkListLoaded(
           query: query,
